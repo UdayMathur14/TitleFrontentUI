@@ -22,6 +22,7 @@ export const TITLE_MENU_PERMISSIONS = {
     editTitles: ['TITLE_PUBLICATION_VIEW_TITLES_EDIT'] as const,
     overview: viewPermission('TITLE_PUBLICATION_OVERVIEW'),
     modifiedTitles: viewPermission('TITLE_PUBLICATION_VIEW_MODIFIED_TITLES'),
+    withdrawnTitles: ['TITLE_PUBLICATION_WITHDRAWN_TITLES_VIEW'] as const,
     validateAndUpload: viewPermission('TITLE_PUBLICATION_UPLOAD_TITLES')
   }
 } as const;

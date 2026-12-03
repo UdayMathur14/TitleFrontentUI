@@ -107,6 +107,7 @@ export interface PublicationOverview {
   totalTitles: number;
   cleanTitles: number;
   modifiedTitles: number;
+  withdrawnTitles: number;
   originalTitles: number;
   uploadedThisMonth: number;
   uniqueLotNumbers: number;

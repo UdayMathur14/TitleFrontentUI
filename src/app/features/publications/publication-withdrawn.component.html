@@ -1,0 +1,120 @@
+<section class="withdraw-hero">
+  <div class="hero-copy">
+    <span class="hero-icon"><lucide-icon [img]="icons.Ban" [size]="21" /></span>
+    <div>
+      <div class="eyebrow">Publisher title control</div>
+      <h1>Withdrawn <span>Titles</span></h1>
+      <p>Match original publication titles from Excel and withdraw only verified records.</p>
+    </div>
+  </div>
+  <a class="back-action" routerLink="/publications/overview"><lucide-icon [img]="icons.ArrowLeft" [size]="16" />Back to overview</a>
+</section>
+
+<section class="upload-card card">
+  <header>
+    <div class="section-title">
+      <span><lucide-icon [img]="icons.FileSpreadsheet" [size]="18" /></span>
+      <div><strong>Upload withdrawal spreadsheet</strong><small>Excel columns: Paper ID and original Title</small></div>
+    </div>
+    <button class="button template-button" [disabled]="downloading() || checking() || withdrawing()" (click)="downloadTemplate()"><lucide-icon [img]="icons.Download" [size]="14" />{{downloading() ? 'Downloading…' : 'Download Template'}}</button>
+  </header>
+
+  <input #withdrawInput type="file" accept=".xlsx" hidden (change)="choose($event)" />
+  <button class="drop-zone" type="button" [class.has-file]="file()" (click)="openPicker(withdrawInput)" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+    @if(file(); as selectedFile){
+      <span class="file-icon"><lucide-icon [img]="icons.FileCheck2" [size]="24" /></span>
+      <span class="file-copy"><strong>{{selectedFile.name}}</strong><small>{{formatFileSize(selectedFile.size)}} · Ready to check</small></span>
+      <span class="remove-file" role="button" tabindex="0" title="Remove file" (click)="removeFile($event)"><lucide-icon [img]="icons.Trash2" [size]="16" /></span>
+    } @else {
+      <span class="upload-icon"><lucide-icon [img]="icons.Upload" [size]="25" /></span>
+      <span class="file-copy"><strong>Choose or drop an Excel file</strong><small>Only .xlsx files up to 50 MB</small></span>
+    }
+  </button>
+
+  <div class="upload-footer">
+    <div class="rule-note"><lucide-icon [img]="icons.ShieldAlert" [size]="16" /><span><strong>Matching rule</strong>Paper ID and original Title must both match. Records containing an Updated Title are excluded.<em>Requested by {{actorName()}}</em></span></div>
+    <button class="button check-button" [disabled]="!file() || checking() || withdrawing()" (click)="checkExcel()"><lucide-icon [img]="icons.FileCheck2" [size]="15" />{{checking() ? 'Checking…' : 'Check Excel'}}</button>
+  </div>
+</section>
+
+@if(error()){<div class="error-banner"><lucide-icon [img]="icons.ShieldAlert" [size]="18" /><div><strong>Request could not be completed</strong><span>{{error()}}</span></div></div>}
+
+@if(preview(); as result){
+  <section class="summary-grid" aria-label="Withdrawal check summary">
+    <article><span class="neutral"><lucide-icon [img]="icons.FileSpreadsheet" [size]="17" /></span><div><small>Excel rows</small><strong>{{result.totalRows}}</strong></div></article>
+    <article><span class="ready"><lucide-icon [img]="icons.CheckCircle2" [size]="17" /></span><div><small>Ready to withdraw</small><strong>{{matchedRows().length}}</strong></div></article>
+    <article><span class="excluded"><lucide-icon [img]="icons.X" [size]="17" /></span><div><small>Not eligible</small><strong>{{excludedCount()}}</strong></div></article>
+  </section>
+
+  <section class="matched-card card">
+    <header class="records-header">
+      <div class="section-title">
+        <span><lucide-icon [img]="icons.CheckCircle2" [size]="18" /></span>
+        <div><strong>Verified titles ready for withdrawal</strong><small>Only exact Paper ID + original Title matches are shown</small></div>
+      </div>
+      <button class="button withdraw-all" [disabled]="!canWithdraw()" (click)="askWithdrawAll()"><lucide-icon [img]="icons.Ban" [size]="15" />{{saved() ? 'Withdrawal completed' : 'Withdraw All'}}</button>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Excel Row</th><th>Record ID</th><th>Paper ID</th><th class="title-column">Original Title</th><th>Current Status</th><th>Withdrawal Result</th><th>Requested By</th></tr></thead>
+        <tbody>
+          @for(row of matchedRows(); track row.targetId){
+            <tr>
+              <td><span class="record-id">#{{row.rowNumber}}</span></td>
+              <td><span class="record-id">#{{row.targetId}}</span></td>
+              <td><code>{{row.paperId}}</code></td>
+              <td class="title-cell"><strong>{{row.currentTitle}}</strong></td>
+              <td><span class="status current">{{saved() ? 'Withdrawn' : 'Active'}}</span></td>
+              <td><span class="status" [class.withdrawn]="saved()">{{saved() ? 'Withdrawn' : 'Ready to withdraw'}}</span></td>
+              <td><span class="actor-chip">{{actorName()}}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7"><div class="empty-state"><span><lucide-icon [img]="icons.ShieldAlert" [size]="24" /></span><h3>No eligible matches found</h3><p>Unmatched rows and records with an Updated Title are not included for withdrawal.</p></div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+
+<section class="history-card card">
+  <header class="records-header">
+    <div class="section-title">
+      <span><lucide-icon [img]="icons.History" [size]="18" /></span>
+      <div><strong>Withdrawn title records</strong><small>@if(historyLoading()){Loading records…}@else if(historyTotal()){ {{historyTotal()}} withdrawn records }@else{ No withdrawn records found }</small></div>
+    </div>
+    <button class="refresh-button" aria-label="Refresh withdrawn titles" title="Refresh" (click)="loadHistory()"><lucide-icon [img]="icons.RefreshCw" [size]="16" /></button>
+  </header>
+
+  <div class="table-wrap history-table">
+    <table>
+      <thead><tr><th>ID</th><th>Paper ID</th><th class="title-column">Title</th><th>Status</th><th>Withdrawn By</th><th>Withdrawn On</th></tr></thead>
+      <tbody>
+        @if(historyLoading()){
+          @for(i of [1,2,3]; track i){<tr class="skeleton-row"><td colspan="6"><span></span></td></tr>}
+        } @else {
+          @for(record of history(); track record.id){
+            <tr><td><span class="record-id">#{{record.id}}</span></td><td><code>{{record.paperId}}</code></td><td class="title-cell"><strong>{{record.title}}</strong></td><td><span class="status withdrawn">{{record.status || 'Withdrawn'}}</span></td><td><span [class.legacy-audit]="!record.withdrawnBy">{{record.withdrawnBy || 'Not recorded (legacy)'}}</span></td><td><span [class.legacy-audit]="!record.withdrawnOn">{{record.withdrawnOn ? (record.withdrawnOn | date:'dd-MM-yyyy, hh:mm a') : 'Not recorded (legacy)'}}</span></td></tr>
+          } @empty {
+            <tr><td colspan="6"><div class="empty-state compact"><span><lucide-icon [img]="icons.History" [size]="23" /></span><h3>No withdrawn records found</h3><p>Records will appear here after a successful withdrawal.</p></div></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  @if(!historyLoading() && historyTotal() > 0){<footer class="table-footer"><span>Page {{historyPage()}} of {{historyPages()}}</span><div><button [disabled]="historyPage() <= 1" (click)="previousPage()">Previous</button><button [disabled]="historyPage() >= historyPages()" (click)="nextPage()">Next</button></div></footer>}
+</section>
+
+@if(confirmOpen()){
+  <div class="modal-backdrop" (click)="cancelWithdraw()">
+    <section class="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="withdraw-heading" (click)="$event.stopPropagation()">
+      <span><lucide-icon [img]="icons.Ban" [size]="25" /></span>
+      <h2 id="withdraw-heading">Withdraw {{matchedRows().length}} verified {{matchedRows().length === 1 ? 'title' : 'titles'}}?</h2>
+      <p>Only the matched original titles shown in the list will receive the Withdrawn status. This action will not include unmatched or modified titles.</p>
+      <footer><button class="button" [disabled]="withdrawing()" (click)="cancelWithdraw()">Cancel</button><button class="button confirm" [disabled]="withdrawing()" (click)="confirmWithdrawAll()">{{withdrawing() ? 'Withdrawing…' : 'Confirm Withdraw All'}}</button></footer>
+    </section>
+  </div>
+}
+
+@if(toast()){<div class="toast">{{toast()}}</div>}

@@ -1,7 +1,7 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { BarChart3, Bell, BookCopy, BookOpen, ChevronLeft, ChevronsLeft, FilePenLine, FileSpreadsheet, LayoutDashboard, ListChecks, LogOut, LucideAngularModule, Menu, Moon, Plus, Search, Settings2, Sparkles, Sun } from 'lucide-angular';
+import { Ban, BarChart3, Bell, BookCopy, BookOpen, ChevronLeft, ChevronsLeft, FilePenLine, FileSpreadsheet, LayoutDashboard, ListChecks, LogOut, LucideAngularModule, Menu, Moon, Plus, Search, Settings2, Sparkles, Sun } from 'lucide-angular';
 import { GlobalLoaderService } from './core/services/global-loader.service';
 import { PermissionService } from './core/services/permission.service';
 import { TITLE_MENU_PERMISSIONS } from './core/auth/title-menu-permissions';
@@ -20,7 +20,7 @@ export class AppComponent {
   private readonly identity = inject(UserIdentityService);
   readonly loader = inject(GlobalLoaderService);
   readonly menuPermissions = TITLE_MENU_PERMISSIONS;
-  readonly icons = { BarChart3, Bell, BookCopy, BookOpen, ChevronLeft, ChevronsLeft, FilePenLine, FileSpreadsheet, LayoutDashboard, ListChecks, LogOut, Menu, Moon, Plus, Search, Settings2, Sparkles, Sun };
+  readonly icons = { Ban, BarChart3, Bell, BookCopy, BookOpen, ChevronLeft, ChevronsLeft, FilePenLine, FileSpreadsheet, LayoutDashboard, ListChecks, LogOut, Menu, Moon, Plus, Search, Settings2, Sparkles, Sun };
   readonly sidebarOpen = signal(true);
   readonly mobile = signal(window.innerWidth < 960);
   readonly darkMode = signal(this.savedTheme() === 'dark');

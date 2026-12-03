@@ -74,11 +74,13 @@
 .summary-grid {
   margin-bottom: 12px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
 .summary-card {
+  position: relative;
+  overflow: hidden;
   min-height: 82px;
   padding: 13px 15px;
   display: flex;
@@ -88,6 +90,24 @@
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 9px 25px rgba(30, 45, 70, .045);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.summary-card::after {
+  content: '';
+  position: absolute;
+  right: 15px;
+  bottom: 0;
+  left: 15px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: #dbe6ed;
+}
+
+.summary-card:hover {
+  transform: translateY(-2px);
+  border-color: #d3e0e8;
+  box-shadow: 0 13px 30px rgba(30, 45, 70, .075);
 }
 
 .summary-icon {
@@ -102,7 +122,9 @@
 .summary-icon.records { color: #356c8f; background: #eaf2f7; }
 .summary-icon.clean { color: #25745f; background: #e9f5f0; }
 .summary-icon.modified { color: #58768a; background: #eef3f6; }
+.summary-icon.withdrawn { color: #a74747; background: #fbecec; }
 .summary-icon.month { color: #856f45; background: #f7f2e7; }
+.summary-card.withdrawn-card::after { background: linear-gradient(90deg, #c86d66, #e7aaa4); }
 
 .summary-card div {
   min-width: 0;
@@ -259,6 +281,7 @@
 
 .status.clean { color: #18775c; background: #e8f6f1; }
 .status.blocked { color: #a5544e; background: #fff0ee; }
+.status.withdrawn { color: #9c4948; background: #fcebea; }
 
 .quick-card {
   padding: 14px;
@@ -327,6 +350,7 @@
 .insight-row:last-child { border-bottom: 0; }
 .insight-row span { color: #6e7d8e; font-size: 9px; }
 .insight-row strong { color: #2f5f7d; font: 800 11px Manrope, sans-serif; }
+.withdrawn-insight strong { color: #a34f4d; }
 
 .year-card {
   margin-top: 12px;
@@ -404,8 +428,12 @@
 .empty-state span { margin-top: 4px; color: #929daa; font-size: 9px; }
 
 @media (max-width: 1120px) {
-  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .summary-grid { grid-template-columns: repeat(3, 1fr); }
   .overview-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 760px) {

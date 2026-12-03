@@ -30,7 +30,7 @@
       </section>
       }
 
-      @if (canAccessPublicationMenu()) {
+      @if (canAccessPublicationMenu() || canAccess(menuPermissions.publication.withdrawnTitles)) {
       <section class="nav-group publication-title-group" aria-label="Publication titles">
         <div class="nav-group-title">
           <span><lucide-icon [img]="icons.BookCopy" [size]="16" /></span>
@@ -47,6 +47,9 @@
         }
         @if (canAccess(menuPermissions.publication.modifiedTitles)) {
           <a routerLink="/publications/modified" routerLinkActive="active"><lucide-icon [img]="icons.FilePenLine" [size]="17" /><span>Modified Titles</span></a>
+        }
+        @if (canAccess(menuPermissions.publication.withdrawnTitles)) {
+          <a routerLink="/publications/withdrawn" routerLinkActive="active"><lucide-icon [img]="icons.Ban" [size]="17" /><span>Withdrawn Titles</span></a>
         }
       </section>
       }

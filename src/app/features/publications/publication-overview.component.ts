@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ArrowRight,
+  Ban,
   BookCopy,
   CircleCheckBig,
   FilePenLine,
@@ -25,6 +26,7 @@ export class PublicationOverviewComponent implements OnInit {
 
   readonly icons = {
     ArrowRight,
+    Ban,
     BookCopy,
     CircleCheckBig,
     FilePenLine,

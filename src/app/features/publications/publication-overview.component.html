@@ -12,7 +12,7 @@
 
 @if(loading()) {
   <section class="summary-grid loading-summary" aria-label="Loading publisher overview">
-    @for(item of [1,2,3,4]; track item) { <article class="summary-card"><span></span><div><i></i><b></b><i></i></div></article> }
+    @for(item of [1,2,3,4,5]; track item) { <article class="summary-card"><span></span><div><i></i><b></b><i></i></div></article> }
   </section>
   <section class="overview-loading card"><span></span><span></span><span></span><span></span></section>
 } @else if(overview(); as data) {
@@ -28,6 +28,10 @@
     <article class="summary-card">
       <span class="summary-icon modified"><lucide-icon [img]="icons.FilePenLine" [size]="18" /></span>
       <div><small>Modified titles</small><strong>{{data.modifiedTitles.toLocaleString()}}</strong><p>{{data.modifiedPercentage}}% of all titles</p></div>
+    </article>
+    <article class="summary-card withdrawn-card">
+      <span class="summary-icon withdrawn"><lucide-icon [img]="icons.Ban" [size]="18" /></span>
+      <div><small>Withdrawn titles</small><strong>{{data.withdrawnTitles.toLocaleString()}}</strong><p>Withdrawn publisher records</p></div>
     </article>
     <article class="summary-card">
       <span class="summary-icon month"><lucide-icon [img]="icons.FileSpreadsheet" [size]="18" /></span>
@@ -49,7 +53,7 @@
             <div class="record-title"><strong>{{item.title || ''}}</strong><span>{{item.codeReference || ''}} @if(lotNumber(item)){ · {{lotNumber(item)}} }</span></div>
             <span class="paper-id">{{item.paperId || ''}}</span>
             <span class="year">{{item.titleYear || ''}}</span>
-            <span class="status" [class.clean]="isStatus(item.status, 'clean')" [class.blocked]="isStatus(item.status, 'blocked')">{{item.status || ''}}</span>
+            <span class="status" [class.clean]="isStatus(item.status, 'clean')" [class.blocked]="isStatus(item.status, 'blocked')" [class.withdrawn]="isStatus(item.status, 'withdrawn')">{{item.status || ''}}</span>
             <time>{{item.createdOn ? (item.createdOn | date:'dd-MM-yyyy') : ''}}</time>
           </div>
         } @empty {
@@ -61,6 +65,7 @@
     <aside class="quick-card insights-card">
       <div class="quick-heading"><span><lucide-icon [img]="icons.LayoutDashboard" [size]="17" /></span><div><h2>Publication insights</h2><p>Live totals from the overview API</p></div></div>
       <div class="insight-row"><span>Original titles</span><strong>{{data.originalTitles.toLocaleString()}}</strong></div>
+      <div class="insight-row withdrawn-insight"><span>Withdrawn titles</span><strong>{{data.withdrawnTitles.toLocaleString()}}</strong></div>
       <div class="insight-row"><span>Unique lot numbers</span><strong>{{data.uniqueLotNumbers.toLocaleString()}}</strong></div>
       <div class="insight-row"><span>Unique paper IDs</span><strong>{{data.uniquePaperIds.toLocaleString()}}</strong></div>
       <div class="insight-row"><span>Unique code references</span><strong>{{data.uniqueCodeReferences.toLocaleString()}}</strong></div>
